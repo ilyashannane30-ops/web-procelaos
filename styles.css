@@ -548,8 +548,10 @@ body.nav-open {
 }
 
 .hero__actions .btn--primary {
-  padding: 18px 44px;
-  font-size: 1.1rem;
+  padding: 16px 40px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .hero__actions .btn--outline {
@@ -566,6 +568,8 @@ body.nav-open {
 
   .hero__actions .btn--primary {
     width: min(100%, 320px);
+    font-size: 1.3rem;
+    padding: 18px 24px;
   }
 }
 
