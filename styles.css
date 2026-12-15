@@ -3299,8 +3299,12 @@ html.trailer-max body {
   color: var(--text-secondary);
 }
 
+.calc__cifras {
+  margin: 4px 0 20px;
+}
+
 .calc__grande {
-  margin: 4px 0 0;
+  display: block;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(2.4rem, 6vw, 3.4rem);
@@ -3310,7 +3314,8 @@ html.trailer-max body {
 }
 
 .calc__euros {
-  margin: 6px 0 20px;
+  display: block;
+  margin-top: 6px;
   font-size: 1.05rem;
   color: var(--text-secondary);
 }
@@ -3377,6 +3382,81 @@ html.trailer-max body {
   margin: 16px 0 0;
   font-size: 0.8rem;
   color: var(--text-secondary);
+}
+
+/* Móvil: la parte en vivo va arriba y la pregunta debajo, así al tocar una
+   respuesta se ve la rejilla cambiar en la misma pantalla. */
+@media (max-width: 899px) {
+  .calc__resultado {
+    display: contents;
+  }
+
+  .calc__vivo {
+    order: -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+
+  .calc__cifras {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    margin-bottom: 14px;
+  }
+
+  .calc__grande {
+    font-size: 2.2rem;
+  }
+
+  .calc__euros {
+    margin-top: 0;
+    font-size: 0.95rem;
+  }
+
+  .calc__cierre {
+    padding: 0 4px;
+  }
+
+  .calc__frase {
+    min-height: 0;
+    margin-top: 4px;
+  }
+
+  .calc__panel {
+    padding: 18px;
+  }
+
+  .calc__chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .calc__chip {
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  .calc__chip span {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .calc__pregunta {
+    margin-bottom: 12px;
+  }
+
+  .calc__nav {
+    margin-top: 16px;
+  }
 }
 
 @media (max-width: 480px) {

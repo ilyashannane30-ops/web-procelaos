@@ -250,21 +250,24 @@
             </div>
           </form>
 
-          <div class="calc__resultado" aria-live="polite">
-            <p class="calc__k">Al año se van</p>
-            <p class="calc__grande" id="calcHorasAnio">0 h</p>
-            <p class="calc__euros">que valen <strong id="calcEuros">0 €</strong></p>
+          <div class="calc__resultado">
+            <div class="calc__vivo" aria-live="polite">
+              <p class="calc__k">Al año se van</p>
+              <p class="calc__cifras"><span class="calc__grande" id="calcHorasAnio">0 h</span> <span class="calc__euros">que valen <strong id="calcEuros">0 €</strong></span></p>
 
-            <div class="calc__anio">
-              <div class="calc__anio-cab">
-                <span>Tu año, semana a semana</span>
-                <span><strong id="calcSemanas">0</strong> semanas de jornada completa</span>
+              <div class="calc__anio">
+                <div class="calc__anio-cab">
+                  <span>Tu año, semana a semana</span>
+                  <span><strong id="calcSemanas">0</strong> semanas de jornada completa</span>
+                </div>
+                <div class="calc__rejilla" id="calcRejilla" aria-hidden="true"></div>
               </div>
-              <div class="calc__rejilla" id="calcRejilla" aria-hidden="true"></div>
             </div>
 
-            <p class="calc__frase" id="calcFrase"></p>
-            <p class="calc__nota">Estimación orientativa: el valor del tiempo, sin descontar la implantación ni la supervisión.</p>
+            <div class="calc__cierre">
+              <p class="calc__frase" id="calcFrase"></p>
+              <p class="calc__nota">Estimación orientativa: el valor del tiempo, sin descontar la implantación ni la supervisión.</p>
+            </div>
           </div>
         </div>
       </div>
