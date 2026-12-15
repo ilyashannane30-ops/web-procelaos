@@ -478,7 +478,9 @@ body.nav-open {
     margin-left: 0;
   }
 
-
+  .hero__actions {
+    justify-content: flex-start;
+  }
 }
 
 .hero__visual {
@@ -533,24 +535,37 @@ body.nav-open {
   animation: heroFadeUp 0.42s var(--ease-decel) 0.42s both;
 }
 
-/* Los dos botones miden lo mismo: tantas columnas iguales como botones,
-   del ancho del más largo. En móvil, uno encima de otro con el mismo ancho. */
+/* Prioridad a "Agendar reunión": más grande y ancho; "Calcula tu ahorro"
+   queda como opción secundaria, más pequeña. */
 .hero__actions {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  width: max-content;
-  max-width: 100%;
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   margin-top: 32px;
   animation: heroFadeUp 0.42s var(--ease-decel) 0.56s both;
 }
 
+.hero__actions .btn--primary {
+  padding: 18px 44px;
+  font-size: 1.1rem;
+}
+
+.hero__actions .btn--outline {
+  padding: 12px 22px;
+  font-size: 0.95rem;
+}
+
 @media (max-width: 479px) {
   .hero__actions {
-    grid-auto-flow: row;
-    width: min(100%, 300px);
-    gap: 12px;
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hero__actions .btn--primary {
+    width: min(100%, 320px);
   }
 }
 
