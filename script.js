@@ -110,13 +110,11 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   inicializarGraficoDeHitos();
-  inicializarBotonesMagneticos();
   inicializarSpotlightTarjetas();
   inicializarParticulasFondo();
   dividirTitularesEnPalabras();
   inicializarRevealGenerico();
   inicializarWidgetJornada();
-  inicializarFranjaDeTareas();
   inicializarBarraDeProgreso();
   inicializarHeroInteractivo();
   inicializarRecorrido();
@@ -127,47 +125,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function prefiereMovimientoReducido() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
-
-  // Franja superior: en vez de repetir el nombre, lista tareas reales que el
-  // sistema deja hechas. Se reconstruye desde JS para que las páginas no
-  // carguen 12 spans idénticos; el HTML solo lleva un item de reserva.
-  function inicializarFranjaDeTareas() {
-    var track = document.querySelector('.brand-band__track');
-    if (!track) return;
-
-    var tareas = [
-      'Facturas al Excel',
-      'Emails de seguimiento',
-      'Respuestas a clientes',
-      'Agenda y recordatorios',
-      'Presupuestos',
-      'Informe del lunes',
-      'Leads sin contestar'
-    ];
-
-    function grupo() {
-      var g = document.createElement('div');
-      g.className = 'brand-band__group';
-      // Dos vueltas de la lista por grupo: el track siempre es más ancho
-      // que la pantalla y el bucle de -50% no deja huecos.
-      for (var v = 0; v < 2; v++) {
-        tareas.forEach(function (t) {
-          var item = document.createElement('span');
-          item.className = 'brand-band__item';
-          var marca = document.createElement('i');
-          marca.textContent = '✓';
-          item.appendChild(marca);
-          item.appendChild(document.createTextNode(t));
-          g.appendChild(item);
-        });
-      }
-      return g;
-    }
-
-    track.textContent = '';
-    track.appendChild(grupo());
-    track.appendChild(grupo());
   }
 
   // Glitch "hacker" sobre la parte destacada del titular principal.
@@ -808,97 +765,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function inicializarBotonesMagneticos() {
-    if (!window.matchMedia('(hover: hover)').matches) return;
-    if (prefiereMovimientoReducido()) return;
-
-    var RADIO = 40;
-    var DESPLAZAMIENTO_MAX = 8;
-
-    var botones = Array.prototype.slice.call(
-      document.querySelectorAll('.hero__actions .btn--primary, .cta-band__actions .btn--primary, .site-nav__actions .btn--primary')
-    );
-    if (botones.length === 0) return;
-
-    var estados = botones.map(function (el) {
-      el.classList.add('btn--magnetic');
-      return { el: el, targetX: 0, targetY: 0, currentX: 0, currentY: 0 };
-    });
-
-    var mouseX = null;
-    var mouseY = null;
-    var animando = false;
-
-    function tick() {
-      var enReposo = true;
-
-      estados.forEach(function (estado) {
-        if (mouseX !== null) {
-          var rect = estado.el.getBoundingClientRect();
-          var cx = rect.left + rect.width / 2;
-          var cy = rect.top + rect.height / 2;
-          var dx = mouseX - cx;
-          var dy = mouseY - cy;
-          var distX = Math.max(Math.abs(dx) - rect.width / 2, 0);
-          var distY = Math.max(Math.abs(dy) - rect.height / 2, 0);
-          var distancia = Math.sqrt(distX * distX + distY * distY);
-
-          if (distancia < RADIO) {
-            var fuerza = 1 - distancia / RADIO;
-            estado.targetX = (dx / rect.width) * DESPLAZAMIENTO_MAX * fuerza;
-            estado.targetY = (dy / rect.height) * DESPLAZAMIENTO_MAX * fuerza;
-          } else {
-            estado.targetX = 0;
-            estado.targetY = 0;
-          }
-        } else {
-          estado.targetX = 0;
-          estado.targetY = 0;
-        }
-
-        var factor = (estado.targetX === 0 && estado.targetY === 0) ? 0.12 : 0.25;
-        estado.currentX += (estado.targetX - estado.currentX) * factor;
-        estado.currentY += (estado.targetY - estado.currentY) * factor;
-
-        if (Math.abs(estado.currentX) < 0.05) estado.currentX = 0;
-        if (Math.abs(estado.currentY) < 0.05) estado.currentY = 0;
-
-        estado.el.style.setProperty('--magnet-x', estado.currentX.toFixed(2) + 'px');
-        estado.el.style.setProperty('--magnet-y', estado.currentY.toFixed(2) + 'px');
-
-        if (estado.currentX !== 0 || estado.currentY !== 0 || estado.targetX !== 0 || estado.targetY !== 0) {
-          enReposo = false;
-        }
-      });
-
-      if (enReposo) {
-        animando = false;
-        return;
-      }
-
-      window.requestAnimationFrame(tick);
-    }
-
-    function solicitarFrame() {
-      if (!animando) {
-        animando = true;
-        window.requestAnimationFrame(tick);
-      }
-    }
-
-    document.addEventListener('mousemove', function (e) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      solicitarFrame();
-    }, { passive: true });
-
-    document.addEventListener('mouseleave', function () {
-      mouseX = null;
-      mouseY = null;
-      solicitarFrame();
-    });
-  }
-
   function inicializarParticulasFondo() {
     var canvas = document.getElementById('particlesCanvas');
     if (!canvas) return;
@@ -1115,33 +981,82 @@ document.addEventListener('DOMContentLoaded', function () {
   // reveal genérico; pulsar una carta, o las flechas con el foco dentro, la
   // trae delante.
   function inicializarBaraja() {
+    var movil = window.matchMedia('(max-width: 899px)');
+
     Array.prototype.slice.call(document.querySelectorAll('.deck')).forEach(function (baraja) {
       var cartas = Array.prototype.slice.call(baraja.querySelectorAll('.deck__item'));
       if (cartas.length === 0) return;
 
-      function traerDelante(carta) {
-        cartas.forEach(function (c) {
+      // Puntos del carrusel (solo se ven en móvil, por CSS).
+      var puntos = document.createElement('div');
+      puntos.className = 'deck__puntos';
+      var botones = cartas.map(function (carta, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'deck__punto';
+        b.setAttribute('aria-label', 'Ver carta ' + (i + 1));
+        b.addEventListener('click', function () { traerDelante(carta, true); });
+        puntos.appendChild(b);
+        return b;
+      });
+      baraja.insertAdjacentElement('afterend', puntos);
+
+      function traerDelante(carta, desplazar) {
+        cartas.forEach(function (c, i) {
           var delante = c === carta;
           c.classList.toggle('is-front', delante);
           c.firstElementChild.setAttribute('aria-current', delante ? 'true' : 'false');
+          botones[i].setAttribute('aria-current', delante ? 'true' : 'false');
         });
+        if (desplazar && movil.matches) {
+          baraja.scrollTo({
+            left: carta.offsetLeft - (baraja.clientWidth - carta.offsetWidth) / 2,
+            behavior: prefiereMovimientoReducido() ? 'auto' : 'smooth'
+          });
+        }
+      }
+
+      // En móvil, la carta centrada al deslizar pasa a ser la de delante.
+      var pendiente = false;
+      baraja.addEventListener('scroll', function () {
+        if (!movil.matches || pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(function () {
+          pendiente = false;
+          var centro = baraja.scrollLeft + baraja.clientWidth / 2;
+          var mejor = cartas[0];
+          var dist = Infinity;
+          cartas.forEach(function (c) {
+            var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - centro);
+            if (d < dist) { dist = d; mejor = c; }
+          });
+          if (!mejor.classList.contains('is-front')) traerDelante(mejor, false);
+        });
+      }, { passive: true });
+
+      // Al cargar en móvil, empieza centrada la del medio.
+      var inicial = baraja.querySelector('.deck__item.is-front') || cartas[0];
+      traerDelante(inicial, false);
+      if (movil.matches) {
+        baraja.scrollLeft = inicial.offsetLeft - (baraja.clientWidth - inicial.offsetWidth) / 2;
       }
 
       cartas.forEach(function (carta, i) {
-        carta.addEventListener('click', function () { traerDelante(carta); });
+        carta.addEventListener('mouseenter', function () {
+          if (!movil.matches) traerDelante(carta, false);
+        });
+        carta.addEventListener('click', function () { traerDelante(carta, true); });
         carta.addEventListener('keydown', function (e) {
           var destino = null;
           if (e.key === 'ArrowLeft') destino = cartas[i - 1];
           else if (e.key === 'ArrowRight') destino = cartas[i + 1];
-          else if (e.key === 'Enter' || e.key === ' ') destino = carta;
           if (!destino) return;
           e.preventDefault();
-          traerDelante(destino);
-          destino.firstElementChild.focus();
+          traerDelante(destino, true);
+          destino.firstElementChild.focus({ preventScroll: true });
         });
-        carta.firstElementChild.addEventListener('focus', function () { traerDelante(carta); });
+        carta.firstElementChild.addEventListener('focus', function () { traerDelante(carta, true); });
       });
     });
   }
-
 });

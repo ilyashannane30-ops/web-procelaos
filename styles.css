@@ -151,12 +151,11 @@ img {
 .btn--primary {
   background: var(--accent);
   color: var(--bg);
-  transform: translate(var(--magnet-x, 0px), var(--magnet-y, 0px));
 }
 
 .btn--primary:hover {
   background: var(--accent-hover);
-  transform: translate(var(--magnet-x, 0px), var(--magnet-y, 0px)) scale(1.02);
+  transform: scale(1.02);
   box-shadow: 0 0 0 4px rgba(248, 137, 75, 0.18), 0 6px 20px rgba(248, 137, 75, 0.25);
 }
 
@@ -171,102 +170,6 @@ img {
   color: var(--accent);
   transform: scale(1.02);
   box-shadow: 0 0 0 4px rgba(248, 137, 75, 0.1);
-}
-
-.btn--magnetic {
-  transition: background-color 0.15s var(--ease-decel), border-color 0.15s var(--ease-decel), box-shadow 0.15s var(--ease-decel);
-}
-
-/* --------------------------------------------------------------------------
-   Botón VIP: todos los "Agendar reunión" del sitio. Degradado vivo, destello
-   que cruza el botón cada pocos segundos y un halo que respira. Se engancha
-   por el href para no tocar el HTML de cada página y dejar fuera otros
-   botones primarios (Confirmar, Escribir un email).
-   -------------------------------------------------------------------------- */
-a.btn--primary[href="/agendar-reunion"] {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  color: #1A0E05;
-  background: linear-gradient(110deg, #F8894B 0%, #FFB07A 25%, #FFD2A8 45%, #FF9C5E 60%, #F2742F 100%);
-  background-size: 220% 100%;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -2px 0 rgba(120, 45, 5, 0.25),
-    0 6px 22px -6px rgba(248, 137, 75, 0.7);
-  animation: vipDegradado 6s ease-in-out infinite, vipHalo 2.8s ease-in-out infinite;
-}
-
-/* Destello diagonal que cruza el botón. */
-a.btn--primary[href="/agendar-reunion"]::before {
-  content: "";
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: 0;
-  width: 45%;
-  z-index: -1;
-  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
-  transform: translateX(-160%) skewX(-20deg);
-  animation: vipDestello 3.6s cubic-bezier(0.6, 0, 0.2, 1) infinite;
-  pointer-events: none;
-}
-
-/* Chispa en la esquina: un punto de luz que parpadea. */
-a.btn--primary[href="/agendar-reunion"]::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  right: 9px;
-  width: 6px;
-  height: 6px;
-  z-index: -1;
-  background: #fff;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  filter: drop-shadow(0 0 3px #fff);
-  animation: vipChispa 2.4s ease-in-out infinite;
-  pointer-events: none;
-}
-
-a.btn--primary[href="/agendar-reunion"]:hover {
-  background: linear-gradient(110deg, #F8894B 0%, #FFB07A 25%, #FFD2A8 45%, #FF9C5E 60%, #F2742F 100%);
-  background-size: 220% 100%;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 0 0 4px rgba(248, 137, 75, 0.22),
-    0 10px 34px -4px rgba(248, 137, 75, 0.85);
-}
-
-a.btn--primary[href="/agendar-reunion"]:hover::before {
-  animation-duration: 1.2s;
-}
-
-@keyframes vipDegradado {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-@keyframes vipHalo {
-  0%, 100% { filter: drop-shadow(0 0 0 rgba(248, 137, 75, 0)); }
-  50% { filter: drop-shadow(0 0 14px rgba(248, 137, 75, 0.55)); }
-}
-
-@keyframes vipDestello {
-  0% { transform: translateX(-160%) skewX(-20deg); }
-  45%, 100% { transform: translateX(330%) skewX(-20deg); }
-}
-
-@keyframes vipChispa {
-  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1.2) rotate(90deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  a.btn--primary[href="/agendar-reunion"],
-  a.btn--primary[href="/agendar-reunion"]::before,
-  a.btn--primary[href="/agendar-reunion"]::after {
-    animation: none;
-  }
 }
 
 .btn--lg {
@@ -558,7 +461,7 @@ body.nav-open {
 }
 
 .hero h1 {
-  font-size: clamp(2.3rem, 5.6vw, 4rem);
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
   line-height: 1.04;
   letter-spacing: -0.035em;
 }
@@ -605,94 +508,6 @@ body.nav-open {
 @keyframes heroFadeUp {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-/* ==========================================================================
-   Brand band — franja de marca de punta a punta, fija arriba del todo.
-   Cabecera, hero y el resto del contenido se desplazan justo debajo (ver
-   body.has-brand-band más abajo). Dos copias idénticas del mismo grupo:
-   al desplazar exactamente -50% del ancho del track, la segunda entra justo
-   donde termina la primera y el bucle no se nota.
-   ========================================================================== */
-.brand-band {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 101; /* por encima de .site-header (100) -- esta franja va primero */
-  height: 40px;
-  overflow: hidden;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-}
-
-.brand-band__track {
-  display: flex;
-  width: max-content;
-  height: 100%;
-  animation: brandBandDesplazar 60s linear infinite;
-}
-
-.brand-band__group {
-  display: flex;
-  align-items: center;
-  gap: 56px;
-  padding-right: 56px;
-  flex-shrink: 0;
-}
-
-.brand-band__item {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.brand-band__item span,
-.brand-band__item i {
-  color: var(--accent);
-  font-style: normal;
-}
-
-.brand-band__item i {
-  margin-right: 8px;
-}
-
-@keyframes brandBandDesplazar {
-  to { transform: translateX(-50%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .brand-band {
-    overflow-x: auto;
-    -webkit-mask-image: none;
-            mask-image: none;
-  }
-
-  .brand-band__track {
-    animation: none;
-  }
-}
-
-/* Con la franja de marca presente, cabecera, hero/page-header, el menú
-   móvil y el punto de anclaje de las secciones bajan su altura (40px) para
-   no solaparse. Solo en las páginas que llevan <body class="has-brand-band">. */
-body.has-brand-band .site-header {
-  top: 40px;
-}
-
-body.has-brand-band .hero,
-body.has-brand-band .page-header {
-  padding-top: calc(160px + 40px);
-}
-
-body.has-brand-band .section {
-  scroll-margin-top: 128px;
 }
 
 /* ==========================================================================
@@ -1898,61 +1713,55 @@ button:focus-visible {
    (script.js pone is-front).
    ========================================================================== */
 .deck {
-  --card-w: min(380px, 40%);
-  --spread: 78%;   /* desplazamiento lateral por carta, sobre su ancho */
-  --tilt: 4deg;    /* giro por carta */
-  --drop: 12px;    /* caída por carta: dibuja el arco */
+  --gap: 24px;
+  --tilt: 3deg;    /* giro de las cartas de los lados */
+  --drop: 14px;    /* caída de las cartas de los lados: dibuja el arco */
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
   list-style: none;
   margin: 8px 0 0;
   padding: 28px 0 calc(var(--drop) + 16px);
-  /* Las cartas giradas de los extremos asoman por los lados en móvil. */
-  overflow-x: clip;
 }
 
+/* Cerrada (antes de entrar en pantalla): las tres juntas en el centro. */
 .deck__item {
-  grid-area: 1 / 1;
-  justify-self: center;
   display: flex;
-  width: var(--card-w);
   z-index: calc(10 - var(--a));
   transform-origin: 50% 120%;
-  /* Cerrada (antes de entrar en pantalla): todas apiladas en el centro. */
-  transform: translateY(calc(var(--a) * 2px)) rotate(calc(var(--o) * 1deg));
-  transition: transform 0.7s var(--ease-decel);
-  transition-delay: calc(var(--a) * 60ms);
+  transform: translateX(calc(var(--o) * -100% - var(--o) * var(--gap))) rotate(calc(var(--o) * 1deg));
+  transition: transform 0.8s var(--ease-decel);
+  transition-delay: calc(var(--a) * 70ms);
 }
 
+/* Abierta: abanico suave, cada carta en su columna y entera a la vista. */
 .deck.is-visible .deck__item {
-  transform:
-    translateX(calc(var(--o) * var(--spread)))
-    translateY(calc(var(--a) * var(--drop)))
-    rotate(calc(var(--o) * var(--tilt)));
+  transform: translateY(calc(var(--a) * var(--drop))) rotate(calc(var(--o) * var(--tilt)));
 }
 
+.deck.is-visible .deck__item:hover,
 .deck.is-visible .deck__item.is-front {
   z-index: 20;
   transition-delay: 0s;
-  transform:
-    translateX(calc(var(--o) * var(--spread)))
-    translateY(-16px)
-    rotate(0deg);
+  transition-duration: 0.35s;
+  transform: translateY(-10px) rotate(0deg);
 }
 
 /* Opaca: con el fondo translúcido de .card se transparentarían las de detrás. */
 .deck__card {
   width: 100%;
   background: var(--surface);
-  cursor: pointer;
+  transition: border-color 0.25s var(--ease-decel), box-shadow 0.25s var(--ease-decel);
 }
 
 .deck__card:hover {
   transform: none;
 }
 
+.deck__item:hover .deck__card,
 .deck__item.is-front .deck__card {
   border-color: var(--accent);
-  cursor: default;
+  box-shadow: 0 18px 40px -18px rgba(248, 137, 75, 0.45);
 }
 
 .deck__card:focus-visible {
@@ -1965,11 +1774,78 @@ button:focus-visible {
   stroke-dashoffset: 0;
 }
 
+/* Puntos del carrusel en móvil (script.js los crea). */
+.deck__puntos {
+  display: none;
+}
+
 .deck__hint {
-  margin: 8px 0 0;
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .deck {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 12px 8% 20px;
+    margin: 0 calc(-1 * var(--container-pad, 20px));
+  }
+
+  .deck::-webkit-scrollbar {
+    display: none;
+  }
+
+  .deck__item,
+  .deck.is-visible .deck__item,
+  .deck.is-visible .deck__item:hover,
+  .deck.is-visible .deck__item.is-front {
+    flex: 0 0 84%;
+    scroll-snap-align: center;
+    transform: none;
+  }
+
+  .deck__item .deck__card {
+    transition: border-color 0.25s var(--ease-decel), opacity 0.25s var(--ease-decel);
+    opacity: 0.55;
+  }
+
+  .deck__item.is-front .deck__card {
+    opacity: 1;
+  }
+
+  .deck__puntos {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .deck__punto {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: width 0.25s var(--ease-decel), background-color 0.25s var(--ease-decel);
+  }
+
+  .deck__punto[aria-current="true"] {
+    width: 22px;
+    background: var(--accent);
+  }
+
+  .deck__hint {
+    display: block;
+    margin: 10px 0 0;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+  }
 }
 
 /* Tráiler: página aparte en iframe (trailer.html) para que sus estilos y
@@ -2010,15 +1886,6 @@ html.js .trailer.reveal.is-visible {
 html.trailer-max,
 html.trailer-max body {
   overflow: hidden;
-}
-
-@media (max-width: 720px) {
-  .deck {
-    --card-w: 84%;
-    --spread: 8%;
-    --tilt: 3deg;
-    --drop: 6px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3100,4 +2967,382 @@ html.trailer-max body {
 @media (prefers-reduced-motion: reduce) {
   .cd-beam, .cd-halo, .cd-call, .cd-log li, .cd-ceo.cd-think .cd-core,
   .cd-desk.cd-busy .cd-sl, .cd-desk.cd-busy .cd-person { animation: none !important; }
+}
+
+/* ==========================================================================
+   Calculadora de tiempo recuperable (index.html #ahorro, calculadora.js)
+   ========================================================================== */
+.calc {
+  display: grid;
+  gap: 16px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+  .calc {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+.calc [hidden] {
+  display: none !important;
+}
+
+.calc__panel {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.calc__progreso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.calc__barra {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.calc__barra span {
+  display: block;
+  height: 100%;
+  width: 25%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 0.4s var(--ease-decel);
+}
+
+.calc__paso {
+  flex: 1;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.calc__paso.is-entrando {
+  animation: calcEntra 0.35s var(--ease-decel);
+}
+
+@keyframes calcEntra {
+  from { opacity: 0; transform: translateX(16px); }
+}
+
+.calc__pregunta {
+  display: block;
+  padding: 0;
+  margin-bottom: 18px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 2vw, 1.35rem);
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.calc__valor {
+  display: block;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+
+.calc__nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.calc__atras {
+  margin-right: auto;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: 600 0.9rem var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.calc__atras:hover {
+  color: var(--text);
+}
+
+.calc__panel,
+.calc__resultado {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+@media (min-width: 900px) {
+  .calc__panel,
+  .calc__resultado {
+    padding: 32px;
+  }
+}
+
+.calc__grupo {
+  border: 0;
+  margin: 0 0 28px;
+  padding: 0;
+  min-width: 0;
+}
+
+.calc__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+  padding: 0;
+}
+
+.calc__label output {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.calc__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.calc__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font: 600 0.9rem var(--font);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-decel), border-color 0.15s var(--ease-decel), color 0.15s var(--ease-decel);
+}
+
+.calc__chip span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.calc__chip::before {
+  content: "+";
+  font-family: var(--font-mono);
+  font-weight: 700;
+  width: 1em;
+  text-align: center;
+}
+
+.calc__chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.calc__chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.calc__chip[aria-pressed="true"]::before {
+  content: "✓";
+}
+
+.calc__chip.is-pop {
+  animation: calcPop 0.3s var(--ease-decel);
+}
+
+@keyframes calcPop {
+  40% { transform: scale(1.08); }
+}
+
+.calc__ayuda {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.calc__paso input[type="range"] {
+  --p: 50%;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+          appearance: none;
+}
+
+.calc__paso input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) var(--p), rgba(255, 255, 255, 0.12) var(--p));
+}
+
+.calc__paso input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) var(--p), rgba(255, 255, 255, 0.12) var(--p));
+}
+
+.calc__paso input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 4px solid var(--accent);
+  box-shadow: 0 0 0 6px rgba(248, 137, 75, 0.15);
+  transition: transform 0.15s var(--ease-decel);
+}
+
+.calc__paso input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 4px solid var(--accent);
+  box-shadow: 0 0 0 6px rgba(248, 137, 75, 0.15);
+}
+
+.calc__paso input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.calc__paso input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.calc__k {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.calc__grande {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.4rem, 6vw, 3.4rem);
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc__euros {
+  margin: 6px 0 20px;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+}
+
+.calc__euros strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc__anio-cab {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.calc__anio-cab strong {
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+
+.calc__rejilla {
+  display: grid;
+  grid-template-columns: repeat(26, 1fr);
+  gap: 3px;
+}
+
+.calc__semana {
+  --f: 0;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, var(--accent) calc(var(--f) * 100%), rgba(255, 255, 255, 0.07) calc(var(--f) * 100%));
+  transition: transform 0.3s var(--ease-decel);
+  transition-delay: calc(var(--i) * 6ms);
+}
+
+.calc__semana.is-on {
+  box-shadow: 0 0 8px rgba(248, 137, 75, 0.35);
+}
+
+.calc__rejilla.is-desborda .calc__semana {
+  animation: calcLatido 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 20ms);
+}
+
+@keyframes calcLatido {
+  50% { transform: scale(0.85); }
+}
+
+.calc__frase {
+  min-height: 3em;
+  margin: 18px 0 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.calc__nota {
+  margin: 16px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 480px) {
+  .calc__nav .btn {
+    flex: 1;
+    white-space: normal;
+  }
+
+  .calc__rejilla {
+    grid-template-columns: repeat(13, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc__chip.is-pop,
+  .calc__paso.is-entrando,
+  .calc__rejilla.is-desborda .calc__semana {
+    animation: none;
+  }
 }
