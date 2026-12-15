@@ -11,6 +11,7 @@ const NS='http://www.w3.org/2000/svg';
 const $=s=>root.querySelector(s);
 const svg=$('#cd-svg'), logEl=$('#cd-log'), scene=$('#cd-scene');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LADO=matchMedia('(min-width: 1000px)');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -40,7 +41,10 @@ const AG=[
 const RN=[0,1,2,3,4,
  {dept:1,n:'Comercial',r:'3 agentes IA',t:'CRM',ic:'M4 8h16v11H4z M9 8V5h6v3 M4 13h16'},
  {dept:2,n:'Admin. y finanzas',r:'3 agentes IA',t:'Contabilidad',ic:'M3 10l9-6 9 6 M5 10v8 M10 10v8 M14 10v8 M19 10v8 M3 20h18'}];
-const nodeOf=i=>AG[i].d===0?i:(AG[i].d===1?5:6);
+// Nodo del esquema de cada agente: el suyo si es de operaciones, si no el de su departamento.
+const nodeOf=i=>AG[i].d===0?i:RN[AG[i].d===1?5:6];
+// En móvil el esquema solo lleva el CEO y tres agentes; el resto está en la oficina.
+const RN_MOVIL=[0,1,3];
 const busy=AG.map(()=>false);
 function el(tag,at,p){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(p)p.appendChild(e);return e}
 function txt(p,at,s){const t=el('text',at,p);t.textContent=s;return t}
@@ -56,23 +60,27 @@ function buildRing(){
   // En estrecho, anillo compacto: el centro sube y queda hueco abajo para el
   // aviso "Pulsa el CEO"; con ar[0]=82 los agentes laterales no llegan a la
   // columna de su herramienta, así que no se tapan aunque estén cerca.
-  const W=c?400:760,H=c?575:540,cx=W/2,cy=c?280:H/2;
-  const ar=c?[82,130]:[210,158], tr=c?[150,250]:[318,236];
-  const S={c,ceo:c?40:52,ag:c?20:25,pw:c?92:128,ph:c?24:28,fs:c?8.5:11,ic:c?.8:.95};
+  const W=c?400:760,H=c?440:540,cx=W/2,cy=c?230:H/2;
+  const ar=c?[118,112]:[210,158], tr=c?[150,205]:[318,236];
+  const S={c,ceo:c?44:52,ag:c?26:25,pw:c?104:128,ph:c?28:28,fs:c?9.5:11,ic:c?1:.95};
+  const lista=c?RN_MOVIL:RN;
   const gL=el('g',{},svg),gT=el('g',{},svg),gA=el('g',{},svg),gC=el('g',{},svg);gP=el('g',{},svg);
   const nodes=[],tools=[];
-  RN.forEach((nd,k)=>{
+  lista.forEach((nd,k)=>{
     const a=typeof nd==='number'?AG[nd]:nd;
-    const an=(-90+k*360/RN.length)*Math.PI/180, co=Math.cos(an), si=Math.sin(an);
+    const an=(-90+k*360/lista.length)*Math.PI/180, co=Math.cos(an), si=Math.sin(an);
     const A={x:cx+ar[0]*co,y:cy+ar[1]*si}, T={x:cx+tr[0]*co,y:cy+tr[1]*si};
-    el('line',{x1:A.x,y1:A.y,x2:T.x,y2:T.y,class:'cd-ln cd-ln--dash'},gL);
-    el('line',{x1:A.x,y1:A.y,x2:cx,y2:cy,class:'cd-ln'},gL);
-    const tg=el('g',{class:'cd-tool'},gT);
+    // Nivel en que aparece cada nodo en la intro: 1 un agente, 2 el
+    // departamento de operaciones, 3 el CEO digital con todo el equipo.
+    const lv=nd===3?1:(typeof nd==='number'?2:3);
+    el('line',{x1:A.x,y1:A.y,x2:T.x,y2:T.y,class:'cd-ln cd-ln--dash','data-l':lv},gL);
+    el('line',{x1:A.x,y1:A.y,x2:cx,y2:cy,class:'cd-ln','data-l':3},gL);
+    const tg=el('g',{class:'cd-tool','data-l':lv},gT);
     el('rect',{x:T.x-S.pw/2,y:T.y-S.ph/2,width:S.pw,height:S.ph,rx:S.ph/2},tg);
     el('circle',{class:'cd-dot',cx:T.x-S.pw/2+12,cy:T.y,r:2.5},tg);
     txt(tg,{x:T.x+5,y:T.y+S.fs*.36,'text-anchor':'middle','font-size':S.fs},a.t);
     T.el=tg;tools.push(T);
-    const ag=el('g',{class:'cd-ag'},gA), R=S.ag;
+    const ag=el('g',{class:'cd-ag','data-l':lv},gA), R=S.ag;
     if(nd.dept){
       el('rect',{class:'cd-stack',x:A.x-R+8,y:A.y-R-8,width:2*R,height:2*R,rx:R*.42},ag);
       el('rect',{class:'cd-stack',x:A.x-R+4,y:A.y-R-4,width:2*R,height:2*R,rx:R*.42},ag);
@@ -81,18 +89,18 @@ function buildRing(){
     const ring=el('rect',{class:'cd-ring',x:A.x-R-5,y:A.y-R-5,width:2*R+10,height:2*R+10,rx:R*.42+5,pathLength:100,'stroke-dasharray':100,'stroke-dashoffset':100},ag);
     el('path',{class:'cd-ico',d:a.ic,transform:`translate(${A.x-12*S.ic} ${A.y-12*S.ic}) scale(${S.ic})`},ag);
     if(nd.dept){el('circle',{class:'cd-badge',cx:A.x+R+6,cy:A.y-R-6,r:8},ag);txt(ag,{class:'cd-badge-t',x:A.x+R+6,y:A.y-R-2.6,'text-anchor':'middle'},'3')}
-    const lf=c?11:13; let lx,ly,ry,anchor='middle';
+    const lf=13; let lx,ly,ry,anchor='middle';
     // Etiquetas centradas bajo el nodo; en los de abajo, encima, para que
     // no choquen entre sí ni con su herramienta.
-    if(c){lx=A.x;ly=A.y-R-(nd.dept?16:9);ry=0}
+    if(c){lx=A.x;ly=si>.5?A.y+R+lf+6:A.y-R-10;ry=0}
     else if(k===0){lx=A.x;ly=A.y+R+lf+8;ry=ly+15}
     else if(si>.5){lx=A.x;ly=A.y-R-24;ry=ly+15}
     else{lx=A.x;ly=A.y+R+lf+8;ry=ly+15}
-    txt(gA,{class:'cd-lbl',x:lx,y:ly,'text-anchor':anchor,'font-size':lf},a.n);
-    if(!c&&a.r)txt(gA,{class:'cd-role',x:lx,y:ry,'text-anchor':anchor,'font-size':10.5},a.r);
+    txt(gA,{class:'cd-lbl',x:lx,y:ly,'text-anchor':anchor,'font-size':lf,'data-l':lv},a.n);
+    if(!c&&a.r)txt(gA,{class:'cd-role',x:lx,y:ry,'text-anchor':anchor,'font-size':10.5,'data-l':lv},a.r);
     A.el=ag;A.ring=ring;nodes.push(A);
   });
-  const cg=el('g',{class:'cd-ceo',tabindex:0,role:'button','aria-label':'Entrar en la oficina del CEO digital'},gC), R=S.ceo;
+  const cg=el('g',{class:'cd-ceo',tabindex:0,role:'button','aria-label':'Entrar en la oficina del CEO digital','data-l':3},gC), R=S.ceo;
   el('circle',{class:'cd-halo',cx,cy,r:R+34},cg);
   el('rect',{class:'cd-call',x:cx-R-9,y:cy-R-9,width:2*R+18,height:2*R+18,rx:R*.38+9},cg);
   el('rect',{class:'cd-edge',x:cx-R-9,y:cy-R-9,width:2*R+18,height:2*R+18,rx:R*.38+9},cg);
@@ -103,7 +111,7 @@ function buildRing(){
   cg.addEventListener('click',e=>go('office',svgPoint(e)));
   cg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go('office')}});
   N={S,base:[0,0,W,H],ceo:{x:cx,y:cy},ceoEl:cg,
-     ag:AG.map((_,i)=>nodes[nodeOf(i)]),tl:AG.map((_,i)=>tools[nodeOf(i)])};
+     ag:AG.map((_,i)=>nodes[lista.indexOf(nodeOf(i))]),tl:AG.map((_,i)=>tools[lista.indexOf(nodeOf(i))])};
 }
 
 /* ---------- Vista oficina ---------- */
@@ -249,11 +257,12 @@ function log(who,msg,isCeo){
   li.innerHTML=`<span class="cd-t">${now()}</span><span class="cd-who${isCeo?' cd-who--ceo':''}"></span><span class="cd-msg"></span>`;
   li.querySelector('.cd-who').textContent=who;
   li.querySelector('.cd-msg').textContent=msg;
-  logEl.prepend(li);while(logEl.children.length>3)logEl.lastChild.remove();
+  logEl.prepend(li);const max=LADO.matches?7:3;while(logEl.children.length>max)logEl.lastChild.remove();
 }
 function count(){tasks++;hours+=.1+Math.random()*.25;$('#cd-tasks').textContent=tasks;$('#cd-hours').textContent=hours.toFixed(1).replace('.',',')+' h'}
 
 async function task(i,chained){
+  if(!N.ag[i])return; // agente que no sale en el esquema de móvil
   busy[i]=true;const a=AG[i];
   if(!chained){
     flash(i,'cd-in');
@@ -265,7 +274,7 @@ async function task(i,chained){
   await work(i,1500+Math.random()*1100);
   await send(N.ag[i],N.tl[i],'var(--cd-done)',600);
   flash(i,'cd-out');log(a.n,a.msg());count();
-  if(a.next!=null&&!busy[a.next]&&Math.random()<.55){
+  if(a.next!=null&&N.ag[a.next]&&!busy[a.next]&&Math.random()<.55){
     await send(N.ag[i],N.ceo,'var(--cd-accent)',600);
     think(a.next);log('CEO digital',`${a.n} terminó → relevo a ${AG[a.next].n}`,true);
     busy[i]=false;task(a.next,true).catch(fail);return;
@@ -274,14 +283,34 @@ async function task(i,chained){
 }
 function spawn(){
   if(moving)return;
-  const idle=AG.map((_,i)=>i).filter(i=>!busy[i]);
-  if(AG.length-idle.length<4)task(pick(idle)).catch(fail);
+  const vis=AG.map((_,i)=>i).filter(i=>N.ag[i]), idle=vis.filter(i=>!busy[i]);
+  if(idle.length&&vis.length-idle.length<(N.S.c&&view==='ring'?2:4))task(pick(idle)).catch(fail);
 }
 
 /* ---------- Arranque perezoso y pausa ---------- */
 let running=false, started=false, raf=0, iTick=0, iSpawn=0, pausedAt=0, onScreen=false;
+
+/* ---------- Intro por niveles ---------- */
+// La primera vez que la demo entra en pantalla el equipo se monta por fases:
+// un agente, luego el departamento y al final el CEO digital con todos. La
+// leyenda de arriba (#cd-niveles) acompaña cada fase.
+const niveles=Array.prototype.slice.call(document.querySelectorAll('#cd-niveles li'));
+let introHecha=RM, introEnCurso=false;
+function nivel(n){
+  scene.dataset.nivel=n;
+  niveles.forEach(li=>{const k=+li.dataset.n;li.classList.toggle('is-on',k<=n);li.classList.toggle('is-actual',k===n)});
+}
+async function intro(){
+  if(introHecha||introEnCurso)return;introEnCurso=true;
+  for(const n of [1,2,3]){nivel(n);await wait(n===3?700:1500)}
+  introHecha=true;introEnCurso=false;sync();
+}
+nivel(introHecha?3:1);
+
 function start(){
-  if(running)return;running=true;
+  if(running)return;
+  if(!introHecha){intro().catch(fail);return}
+  running=true;
   root.classList.remove('cd-paused');
   // Los paquetes en vuelo retoman donde se quedaron, sin saltar al final.
   if(pausedAt){const d=performance.now()-pausedAt;packets.forEach(p=>p.t0+=d);pausedAt=0}
