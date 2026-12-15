@@ -3355,6 +3355,8 @@ html.trailer-max body {
   box-shadow: 0 0 8px rgba(248, 137, 75, 0.35);
 }
 
+/* Ola sobre las semanas encendidas, también con una a medias; si se pasa del año, late toda la rejilla. */
+.calc__semana.is-on,
 .calc__rejilla.is-desborda .calc__semana {
   animation: calcLatido 1.6s ease-in-out infinite;
   animation-delay: calc(var(--i) * 20ms);
@@ -3391,6 +3393,7 @@ html.trailer-max body {
 @media (prefers-reduced-motion: reduce) {
   .calc__chip.is-pop,
   .calc__paso.is-entrando,
+  .calc__semana.is-on,
   .calc__rejilla.is-desborda .calc__semana {
     animation: none;
   }
