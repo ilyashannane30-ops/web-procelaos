@@ -200,6 +200,8 @@ $('#cd-back').addEventListener('click',()=>go('ring'));
 /* ---------- Motor de tareas ---------- */
 function send(a,b,color,dur){
   return new Promise(res=>{
+    // Origen o destino que ya no está (se volvió al esquema de móvil): nada que dibujar.
+    if(!a||!b){res();return}
     if(RM){setTimeout(res,dur);return}
     const g=el('g',{},gP);
     const tr=el('line',{style:`stroke:${color}`,'stroke-width':2,'stroke-linecap':'round',opacity:.45},g);
@@ -227,17 +229,19 @@ function say(B,s,cls,ttl){
   g.classList.remove('cd-done');if(cls)g.classList.add(cls);g.classList.add('cd-show');
   if(ttl)B.tm=setTimeout(()=>g.classList.remove('cd-show'),ttl);
 }
-function flash(i,cls){const e=N.tl[i].el;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),900)}
+function flash(i,cls){if(!N.tl[i])return;const e=N.tl[i].el;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),900)}
 function think(i){
   const e=N.ceoEl;e.classList.remove('cd-think');void e.getBBox();e.classList.add('cd-think');
   if(N.boss)say(N.boss.bub,'Asignando → '+AG[i].n,null,1500);
 }
 async function work(i,ms){
-  const A=N.ag[i];A.cnt=(A.cnt||0)+1;A.el.classList.add('cd-busy');
+  const A=N.ag[i];if(!A){await wait(ms);return}
+  A.cnt=(A.cnt||0)+1;A.el.classList.add('cd-busy');
   say(A.bub,AG[i].doing+'…');
   const R=A.ring;R.style.transition='none';R.style.strokeDashoffset=100;void R.getBBox();
   R.style.transition=`stroke-dashoffset ${ms}ms linear`;R.style.strokeDashoffset=0;
   await wait(ms);
+  if(N.ag[i]!==A)return; // la vista cambió mientras trabajaba
   A.cnt=Math.max(0,A.cnt-1);if(!A.cnt)A.el.classList.remove('cd-busy');
   say(A.bub,'Hecho ✓','cd-done',1200);
 }
