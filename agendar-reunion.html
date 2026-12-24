@@ -222,8 +222,53 @@
       var DOW = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
       var SLOT_START_H = 9, SLOT_END_H = 19, SLOT_STEP_MIN = 30, DURACION_MIN = 20;
 
-      var hoy = new Date(); hoy.setHours(0,0,0,0);
-      var vista = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+      var ZONA_HORARIA = 'Europe/Madrid';
+      var partesMadrid = new Intl.DateTimeFormat('en-GB', {
+        timeZone: ZONA_HORARIA, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+      });
+
+      // Las fechas del calendario son días civiles de Madrid representados en
+      // UTC; solo los slots son instantes reales. Así no dependemos de la zona
+      // horaria del navegador ni confundimos el horario de invierno y verano.
+      function fechaCivil(anio, mes, dia) {
+        return new Date(Date.UTC(anio, mes, dia));
+      }
+
+      function relojMadrid(instante) {
+        var p = {};
+        partesMadrid.formatToParts(instante).forEach(function (parte) {
+          if (parte.type !== 'literal') p[parte.type] = Number(parte.value);
+        });
+        return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      }
+
+      function diaMadrid(instante) {
+        var civil = new Date(relojMadrid(instante));
+        return fechaCivil(civil.getUTCFullYear(), civil.getUTCMonth(), civil.getUTCDate());
+      }
+
+      // Los slots de 09:00 a 18:30 no caen en la hora ambigua del cambio de
+      // horario. Calculamos el instante correspondiente al reloj de Madrid.
+      function instanteMadrid(fecha, h, m) {
+        var objetivo = Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate(), h, m);
+        var instante = objetivo;
+        for (var i = 0; i < 2; i++) {
+          instante += objetivo - relojMadrid(new Date(instante));
+        }
+        return new Date(instante);
+      }
+
+      function textoHoraMadrid(instante) {
+        return instante.toLocaleTimeString('es-ES', { timeZone: ZONA_HORARIA, hour: '2-digit', minute: '2-digit' });
+      }
+
+      function textoFechaMadrid(instante) {
+        return instante.toLocaleDateString('es-ES', { timeZone: ZONA_HORARIA, weekday: 'long', day: 'numeric', month: 'long' });
+      }
+
+      var hoy = diaMadrid(new Date());
+      var vista = fechaCivil(hoy.getUTCFullYear(), hoy.getUTCMonth(), 1);
       var diaSeleccionado = null;
       var slotSeleccionado = null; // Date
 
@@ -242,14 +287,14 @@
         calDow.appendChild(el);
       });
 
-      function esFinde(date) { var d = date.getDay(); return d === 0 || d === 6; }
+      function esFinde(date) { var d = date.getUTCDay(); return d === 0 || d === 6; }
 
       function pintarCalendario() {
-        calMonthLabel.innerHTML = MESES[vista.getMonth()] + ' <span>' + vista.getFullYear() + '</span>';
+        calMonthLabel.innerHTML = MESES[vista.getUTCMonth()] + ' <span>' + vista.getUTCFullYear() + '</span>';
         calGrid.innerHTML = '';
 
-        var primerDiaSemana = new Date(vista.getFullYear(), vista.getMonth(), 1).getDay();
-        var diasEnMes = new Date(vista.getFullYear(), vista.getMonth() + 1, 0).getDate();
+        var primerDiaSemana = fechaCivil(vista.getUTCFullYear(), vista.getUTCMonth(), 1).getUTCDay();
+        var diasEnMes = fechaCivil(vista.getUTCFullYear(), vista.getUTCMonth() + 1, 0).getUTCDate();
 
         for (var i = 0; i < primerDiaSemana; i++) {
           var vacio = document.createElement('span');
@@ -258,7 +303,7 @@
         }
 
         for (var dia = 1; dia <= diasEnMes; dia++) {
-          var fecha = new Date(vista.getFullYear(), vista.getMonth(), dia);
+          var fecha = fechaCivil(vista.getUTCFullYear(), vista.getUTCMonth(), dia);
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'booking-cal__day';
@@ -273,8 +318,8 @@
           calGrid.appendChild(btn);
         }
 
-        var primerDiaMesVista = new Date(vista.getFullYear(), vista.getMonth(), 1);
-        var mesActualReal = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+        var primerDiaMesVista = fechaCivil(vista.getUTCFullYear(), vista.getUTCMonth(), 1);
+        var mesActualReal = fechaCivil(hoy.getUTCFullYear(), hoy.getUTCMonth(), 1);
         calPrev.disabled = primerDiaMesVista <= mesActualReal;
       }
 
@@ -285,7 +330,7 @@
       }
 
       function pintarSlots(fecha) {
-        var formatoDia = fecha.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' });
+        var formatoDia = fecha.toLocaleDateString('es-ES', { timeZone: 'UTC', weekday: 'short', day: 'numeric' });
         slotsHead.textContent = formatoDia.charAt(0).toUpperCase() + formatoDia.slice(1);
         slotsList.innerHTML = '';
 
@@ -294,13 +339,13 @@
 
         for (var h = SLOT_START_H; h < SLOT_END_H; h++) {
           for (var m = 0; m < 60; m += SLOT_STEP_MIN) {
-            var inicio = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), h, m, 0, 0);
+            var inicio = instanteMadrid(fecha, h, m);
             if (inicio <= ahora) continue;
             huboSlot = true;
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'booking-slot';
-            btn.textContent = inicio.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            btn.textContent = textoHoraMadrid(inicio);
             btn.addEventListener('click', function (ini) {
               return function () { seleccionarSlot(ini); };
             }(inicio));
@@ -317,11 +362,11 @@
       }
 
       calPrev.addEventListener('click', function () {
-        vista = new Date(vista.getFullYear(), vista.getMonth() - 1, 1);
+        vista = fechaCivil(vista.getUTCFullYear(), vista.getUTCMonth() - 1, 1);
         pintarCalendario();
       });
       calNext.addEventListener('click', function () {
-        vista = new Date(vista.getFullYear(), vista.getMonth() + 1, 1);
+        vista = fechaCivil(vista.getUTCFullYear(), vista.getUTCMonth() + 1, 1);
         pintarCalendario();
       });
 
@@ -340,8 +385,8 @@
 
       function seleccionarSlot(inicio) {
         slotSeleccionado = inicio;
-        var etiqueta = inicio.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) +
-          ', ' + inicio.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        var etiqueta = textoFechaMadrid(inicio) +
+          ', ' + textoHoraMadrid(inicio);
         confirmDateLabel.textContent = etiqueta;
         stepPick.hidden = true;
         stepConfirm.hidden = false;
@@ -394,7 +439,7 @@
           tarea: notas,
           start: inicio.toISOString(),
           end: fin.toISOString(),
-          zona_horaria: 'Europe/Madrid'
+          zona_horaria: ZONA_HORARIA
         };
 
         bookingSubmit.disabled = true;
@@ -407,8 +452,8 @@
         })
           .then(function (res) {
             if (!res.ok) throw new Error('bad status');
-            var etiqueta = inicio.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) +
-              ' a las ' + inicio.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            var etiqueta = textoFechaMadrid(inicio) +
+              ' a las ' + textoHoraMadrid(inicio);
             successDetail.textContent = etiqueta + '. Te llega la invitación de calendario a ' + email + '.';
             stepConfirm.hidden = true;
             stepSuccess.hidden = false;
